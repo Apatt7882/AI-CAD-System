@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            box-shadow: 
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            width: 90vw;
+            max-width: 1400px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .management-view {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .management-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #999;
+        }
+
+        .management-header .button-group {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .management-header h2 {
+            margin: 0;
+            border: none;
+            font-size: 1.5em;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .user-table th, .user-table td {
+            border: 1px solid var(--button-bg);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .user-table th {
+            background-color: #d8dde4;
+            font-weight: 700;
+        }
+
+        .user-table .action-cell {
+            text-align: center;
+        }
+        .user-table .action-cell button {
+            margin: 0 5px;
+        }
+        .user-table tbody tr {
+            cursor: pointer;
+        }
+        .user-table tbody tr:hover {
+            background-color: #d8dde4;
+        }
+        .user-table tbody tr.selected-row {
+            background-color: #b9c2d1;
+            font-weight: bold;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 15px;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-grid label { font-weight: bold; text-align: right; }
+        .form-grid input, .form-grid select { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #555; box-sizing: border-box; }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            text-align: left;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        #admin-button-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 80%;
+            max-width: 800px;
+        }
+
+        #unit-display {
+            position: absolute;
+            bottom: 25px; /* Aligns with bottom padding */
+            left: 40px; /* Aligns with left padding */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--screen-bg);
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: left;
+            position: relative;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .modal-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            margin-top: 0;
+            border-bottom: 1px solid #999;
+            padding-bottom: 10px;
+        }
+
+        .modal-content p {
+            margin: 10px 0;
+            font-size: 1.1em;
+        }
+        .modal-content p strong {
+            display: inline-block;
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <h1>Admin Panel</h1>
+            <div class="content-area">
+                <div id="admin-button-container">
+                    <button class="action-button" id="users-btn">Users</button>
+                    <button class="action-button" id="units-btn">Units</button>
+                    <button class="action-button" id="logs-btn">Logs</button>
+                </div>
+            </div>
+            <div id="button-container">
+                <a href="homepage.html"><button class="action-button" style="width: auto; padding: 10px 20px; font-size: 0.9em;">Go Back</button></a>
+            </div>
+            <div id="unit-display"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const contentArea = document.querySelector('.content-area');
+            const mainTitle = document.querySelector('h1');
+            const initialContent = contentArea.innerHTML;
+
+            const usersBtn = document.getElementById('users-btn');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const unitId = urlParams.get('unitId');
+            let currentUser = null;
+            let selectedUserId = null; // Moved to higher scope
+            let selectedUnitId = null; // Moved to higher scope
+
+            // Display the current unit's ID
+            const unitDisplay = document.getElementById('unit-display');
+            if (unitId && unitDisplay) {
+                unitDisplay.textContent = `Unit: ${unitId}`;
+            }
+
+            // Update the "Go Back" button link to include the radioId
+            const backButtonLink = document.querySelector('a[href="homepage.html"]');
+            if (unitId && backButtonLink) {
+                backButtonLink.href = `homepage.html?unitId=${unitId}`;
+            }
+
+            // Determine current user for permissions
+            const allUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+            const allUsers = JSON.parse(localStorage.getItem('mockUsers')) || [];
+            const currentUnit = allUnits.find(u => u.unitId === unitId);
+            if (currentUnit) {
+                currentUser = allUsers.find(user => user.linkedUnitId === currentUnit.id);
+            } else {
+                // If no unit is found, currentUser remains null (no special permissions)
+            }
+
+            // --- Mock Data ---
+            let mockUsers = JSON.parse(localStorage.getItem('mockUsers')) || [];
+            let mockUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+
+            // --- Logging ---
+            function logEvent(page, type, message) {
+                let logs = JSON.parse(localStorage.getItem('mockLogs')) || [];
+                const newLog = {
+                    timestamp: new Date().toISOString(),
+                    page: page,
+                    type: type,
+                    message: message
+                };
+                logs.push(newLog);
+                localStorage.setItem('mockLogs', JSON.stringify(logs));
+            }
+            // --- View Rendering Functions ---
+
+            function displayUnitManagement() {
+                selectedUnitId = null; // Reset on view load
+
+                mainTitle.textContent = 'Unit Management';
+                const viewHtml = `
+                    <div class="management-view">
+                        <div class="management-header">
+                            <h2>All Units</h2>
+                            <div class="button-group">
+                                <button id="back-to-admin-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px; background-color: #6c757d;">Back to Panel</button>
+                                <button id="create-unit-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px;">Create Unit</button>
+                                <button id="edit-unit-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px;">Edit Unit</button>
+                                <button id="delete-unit-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px; background-color: #dc3545;">Delete Unit</button>
+                            </div>
+                        </div>
+                        <table class="user-table">
+                            <thead>
+                                <tr>
+                                    <th>Unit ID</th>
+                                    <th>Password</th>
+                                    <th>Rank</th>
+                                    <th>Department</th>
+                                    <th>UID</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                `;
+                contentArea.innerHTML = viewHtml;
+
+                const unitTableBody = document.createElement('tbody');
+                if (mockUnits.length > 0) {
+                    mockUnits.forEach(unit => {
+                        const row = unitTableBody.insertRow();
+                        row.dataset.unitId = unit.id;
+                        row.innerHTML = `
+                            <td>${unit.unitId}</td>
+                            <td>******</td>
+                            <td>${unit.rank}</td>
+                            <td>${unit.department}</td>
+                            <td>${unit.uid}</td>
+                        `;
+                    });
+                } else {
+                    unitTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No units found.</td></tr>';
+                }
+                contentArea.querySelector('.user-table').appendChild(unitTableBody);
+
+                // --- Event Listeners for Unit Management ---
+
+                document.getElementById('back-to-admin-btn').addEventListener('click', displayAdminPanel);
+
+                contentArea.querySelector('.user-table tbody').addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    if (!row) return;
+
+                    const unitId = parseInt(row.dataset.unitId);
+
+                    // Clear previous selection
+                    const currentlySelected = contentArea.querySelector('.selected-row');
+                    if (currentlySelected) {
+                        currentlySelected.classList.remove('selected-row');
+                    }
+
+                    // If clicking the same row, deselect it. Otherwise, select the new one.
+                    if (selectedUnitId === unitId) {
+                        selectedUnitId = null;
+                    } else {
+                        row.classList.add('selected-row');
+                        selectedUnitId = unitId;
+                    }
+                });
+
+                document.getElementById('edit-unit-btn').addEventListener('click', () => {
+                    if (selectedUnitId) {
+                        displayEditUnitForm(selectedUnitId);
+                    } else {
+                        alert('Please select a unit to edit.');
+                    }
+                });
+
+                document.getElementById('delete-unit-btn').addEventListener('click', () => {
+                    if (selectedUnitId) {
+                        if (confirm('Are you sure you want to delete this unit?')) {
+                            mockUnits = mockUnits.filter(unit => unit.id !== selectedUnitId);
+                            localStorage.setItem('mockUnits', JSON.stringify(mockUnits));
+                            logEvent('admin.html', 'DELETE_UNIT', `Deleted unit with ID: ${selectedUnitId}`);
+                            displayUnitManagement(); // Refresh the view
+                        }
+                    } else {
+                        alert('Please select a unit to delete.');
+                    }
+                });
+
+                // Placeholder for Create Unit
+                document.getElementById('create-unit-btn').addEventListener('click', () => {
+                    displayCreateUnitForm();
+                });
+            }
+
+            function displayCreateUnitForm() {
+                mainTitle.textContent = 'Create New Unit';
+                const departments = ["Police", "Sheriff", "Highway Patrol", "Fire", "EMS", "Dispatch", "Civilian", "Federal"];
+                const departmentOptions = departments.map(dept => `<option value="${dept}">${dept}</option>`).join('');
+
+                const formHtml = `
+                    <h2>New Unit Details</h2>
+                    <div class="form-grid">
+                        <label for="unit-id">Unit ID:</label>
+                        <input type="text" id="unit-id" required>
+
+                        <label for="unit-password">Password:</label>
+                        <input type="password" id="unit-password" required>
+
+                        <label for="unit-rank">Rank:</label>
+                        <input type="text" id="unit-rank" required>
+
+                        <label for="unit-department">Department:</label>
+                        <select id="unit-department">${departmentOptions}</select>
+
+                        <label for="unit-uid">UID:</label>
+                        <input type="text" id="unit-uid">
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                        <button id="save-unit-btn" class="action-button" style="width: auto;">Save Unit</button>
+                        <button id="cancel-create-unit-btn" class="action-button" style="width: auto; background-color: #6c757d;">Cancel</button>
+                    </div>
+                `;
+                contentArea.innerHTML = formHtml;
+
+                document.getElementById('save-unit-btn').addEventListener('click', () => {
+                    const unitId = document.getElementById('unit-id').value.trim();
+                    const password = document.getElementById('unit-password').value; // Password shouldn't be trimmed
+
+                    if (!unitId || !password) { // Check if they are empty
+                        alert('Unit ID and Password are required.');
+                        return;
+                    }
+
+                    const newUnit = {
+                        id: Date.now(), // Simple unique ID
+                        unitId: unitId,
+                        password: password,
+                        rank: document.getElementById('unit-rank').value.trim(),
+                        department: document.getElementById('unit-department').value,
+                        uid: document.getElementById('unit-uid').value.trim()
+                    };
+
+                    mockUnits.push(newUnit);
+                    localStorage.setItem('mockUnits', JSON.stringify(mockUnits));
+                    logEvent('admin.html', 'CREATE_UNIT', `Created new unit: ${newUnit.unitId}`);
+
+                    displayUnitManagement(); // Go back to the unit list
+                });
+
+                document.getElementById('cancel-create-unit-btn').addEventListener('click', displayUnitManagement);
+            }
+
+            function displayUserManagement() {
+                selectedUserId = null; // Reset on view load
+
+                // --- Registration Request Logic ---
+                let registrationRequests = JSON.parse(localStorage.getItem('mockRegistrationRequests')) || [];
+                let requestsHtml = '';
+
+                // Only show the requests section to Admins
+                if (currentUser && currentUser.permission === 'Admin' && registrationRequests.length > 0) {
+                    const requestRows = registrationRequests.map(req => `
+                        <tr>
+                            <td>${req.firstName}</td>
+                            <td>${req.lastName}</td>
+                            <td>${req.email || 'N/A'}</td>
+                            <td>${req.uid}</td>
+                            <td class="action-cell">
+                                <button class="action-button approve-request-btn" data-request-id="${req.id}" style="font-size: 0.8em; padding: 5px 10px; width: auto; background-color: #28a745; box-shadow: none;">Approve</button>
+                                <button class="action-button deny-request-btn" data-request-id="${req.id}" style="font-size: 0.8em; padding: 5px 10px; width: auto; background-color: #dc3545; box-shadow: none;">Deny</button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                    requestsHtml = `
+                        <div id="registration-requests" style="margin-bottom: 30px;">
+                            <h2 style="font-size: 1.3em; border-bottom: 1px solid #999; padding-bottom: 10px;">Registration Requests</h2>
+                            <table class="user-table">
+                                <thead>
+                                    <tr>
+                                        <th>First Name</th>
+                                        <th>Last Name</th>
+                                        <th>Email</th>
+                                        <th>Discord UID</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${requestRows}</tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                function handleApproveRequest(requestId) {
+                    const request = registrationRequests.find(r => r.id === requestId);
+                    if (!request) return;
+                    const newUser = { id: Date.now(), firstName: request.firstName, lastName: request.lastName, email: request.email, uid: request.uid, permission: 'User', linkedUnitId: null };
+                    mockUsers.push(newUser);
+                    localStorage.setItem('mockUsers', JSON.stringify(mockUsers));
+                    logEvent('admin.html', 'APPROVE_USER_REQUEST', `Approved and created user: ${newUser.firstName} ${newUser.lastName}`);
+                    handleDenyRequest(requestId, false); // Remove request without re-logging
+                }
+
+                function handleDenyRequest(requestId, log = true) {
+                    if (log) logEvent('admin.html', 'DENY_USER_REQUEST', `Denied registration request ID: ${requestId}`);
+                    registrationRequests = registrationRequests.filter(r => r.id !== requestId);
+                    localStorage.setItem('mockRegistrationRequests', JSON.stringify(registrationRequests));
+                    displayUserManagement(); // Refresh the view
+                }
+
+                mainTitle.textContent = 'User Management';
+                const viewHtml = `
+                    <div class="management-view">
+                        ${requestsHtml}
+                        <div id="all-users-container">
+                            <div class="management-header">
+                                <h2>All Users</h2>
+                                <div class="button-group">
+                                    <button id="back-to-admin-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px; background-color: #6c757d;">Back to Panel</button>
+                                    <button id="add-user-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px;">Add New User</button>
+                                    <button id="edit-user-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px;">Edit User</button>
+                                    <button id="delete-user-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px; background-color: #dc3545;">Delete User</button>
+                                </div>
+                            </div>
+                            <table id="all-users-table" class="user-table">
+                                <thead>
+                                    <tr>
+                                        <th>First Name</th>
+                                        <th>Last Name</th>
+                                        <th>Email</th>
+                                        <th>UID</th>
+                                        <th>Unit ID</th>
+                                        <th>Permission</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>`;
+
+                contentArea.innerHTML = viewHtml;
+                const userTableBody = document.createElement('tbody');
+
+                if (mockUsers.length > 0) {
+                    mockUsers.forEach(user => {
+                        const row = userTableBody.insertRow();
+                        row.dataset.userId = user.id;
+                        const linkedUnit = mockUnits.find(u => u.id === user.linkedUnitId);
+                        const displayUnitId = linkedUnit ? linkedUnit.unitId : 'N/A';
+                        row.innerHTML = `
+                            <td>${user.firstName}</td>
+                            <td>${user.lastName}</td>
+                            <td>${user.email || 'N/A'}</td>
+                            <td>${user.uid || 'N/A'}</td>
+                            <td>${displayUnitId}</td>
+                            <td>${user.permission}</td>
+                        `;
+                    });
+                } else {
+                    userTableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No users found.</td></tr>';
+                }
+
+                document.getElementById('all-users-table').appendChild(userTableBody);
+
+                // Add a separator if there are requests
+                if (requestsHtml) {
+                    const requestsDiv = document.getElementById('registration-requests');
+                    requestsDiv.insertAdjacentHTML('afterend', '<hr style="margin: 20px 0; border: 1px solid #999;">');
+                }
+
+                document.getElementById('back-to-admin-btn').addEventListener('click', displayAdminPanel);
+                document.getElementById('add-user-btn').addEventListener('click', displayAddUserForm);
+
+                // Add event listeners for request buttons
+                document.querySelectorAll('.approve-request-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        handleApproveRequest(parseInt(e.target.dataset.requestId));
+                    });
+                });
+                document.querySelectorAll('.deny-request-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        handleDenyRequest(parseInt(e.target.dataset.requestId));
+                    });
+                });
+
+                // --- Event Listeners for User Management ---
+
+                userTableBody.addEventListener('click', (e) => {
+                    const row = e.target.closest('tr');
+                    if (!row || !row.dataset.userId) return;
+
+                    const userId = parseInt(row.dataset.userId);
+
+                    const currentlySelected = contentArea.querySelector('.selected-row');
+                    if (currentlySelected) {
+                        currentlySelected.classList.remove('selected-row');
+                    }
+
+                    if (selectedUserId === userId) {
+                        selectedUserId = null;
+                    } else {
+                        row.classList.add('selected-row');
+                        selectedUserId = userId;
+                    }
+                });
+
+                document.getElementById('edit-user-btn').addEventListener('click', () => {
+                    if (selectedUserId) {
+                        displayEditUserForm(selectedUserId);
+                    } else {
+                        alert('Please select a user to edit.');
+                    }
+                });
+
+                document.getElementById('delete-user-btn').addEventListener('click', () => {
+                    if (selectedUserId) {
+                        if (confirm('Are you sure you want to delete this user?')) {
+                            const userToDelete = mockUsers.find(u => u.id === selectedUserId);
+                            logEvent('admin.html', 'DELETE_USER', `Deleted user: ${userToDelete.firstName} ${userToDelete.lastName} (ID: ${selectedUserId})`);
+                            deleteUser(selectedUserId);
+                        }
+                    } else {
+                        alert('Please select a user to delete.');
+                    }
+                });
+            }
+
+            function displayEditUnitForm(unitId) {
+                const unitToEdit = mockUnits.find(unit => unit.id === unitId);
+                if (!unitToEdit) {
+                    alert('Unit not found!');
+                    displayUnitManagement();
+                    return;
+                }
+
+                mainTitle.textContent = 'Edit Unit';
+                const departments = ["Police", "Sheriff", "Highway Patrol", "Fire", "EMS", "Dispatch", "Federal"];
+                const departmentOptions = departments.map(dept => `<option value="${dept}" ${unitToEdit.department === dept ? 'selected' : ''}>${dept}</option>`).join('');
+
+                contentArea.innerHTML = `
+                    <div class="form-container">
+                        <h2>Edit Unit: ${unitToEdit.unitId}</h2>
+                        <div class="form-grid">
+                            <label for="unit-id">Unit ID:</label>
+                            <input type="text" id="unit-id" value="${unitToEdit.unitId}" required>
+
+                            <label for="unit-password">New Password:</label>
+                            <input type="password" id="unit-password" placeholder="Leave blank to keep current">
+
+                            <label for="unit-rank">Rank:</label>
+                            <input type="text" id="unit-rank" value="${unitToEdit.rank}" required>
+
+                            <label for="unit-department">Department:</label>
+                            <select id="unit-department">${departmentOptions}</select>
+
+                            <label for="unit-uid">UID:</label>
+                            <input type="text" id="unit-uid" value="${unitToEdit.uid || ''}">
+                        </div>
+                        <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                            <button id="save-unit-changes-btn" class="action-button" style="width: auto;">Save Changes</button>
+                            <button id="cancel-edit-unit-btn" class="action-button" style="width: auto; background-color: #6c757d;">Cancel</button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('save-unit-changes-btn').addEventListener('click', () => {
+                    const unitIdValue = document.getElementById('unit-id').value.trim();
+                    if (!unitIdValue) {
+                        alert('Unit ID is required.');
+                        return;
+                    }
+
+                    const unitIndex = mockUnits.findIndex(u => u.id === unitId);
+                    if (unitIndex > -1) {
+                        mockUnits[unitIndex].unitId = unitIdValue;
+                        mockUnits[unitIndex].rank = document.getElementById('unit-rank').value.trim();
+                        mockUnits[unitIndex].department = document.getElementById('unit-department').value;
+                        mockUnits[unitIndex].uid = document.getElementById('unit-uid').value.trim();
+
+                        const newPassword = document.getElementById('unit-password').value;
+                        if (newPassword) {
+                            mockUnits[unitIndex].password = newPassword;
+                        }
+
+                        localStorage.setItem('mockUnits', JSON.stringify(mockUnits));
+                        logEvent('admin.html', 'EDIT_UNIT', `Edited unit: ${unitIdValue} (ID: ${unitId})`);
+                        displayUnitManagement();
+                    }
+                });
+
+                document.getElementById('cancel-edit-unit-btn').addEventListener('click', displayUnitManagement);
+            }
+
+            function showUserInfoPopup(userId) {
+                const user = mockUsers.find(u => u.id === userId);
+                if (!user) return;
+
+                // This function is now unused and can be removed.
+            }
+
+            function displayAddUserForm() {
+                const linkedUnitIds = new Set(mockUsers.map(u => u.linkedUnitId).filter(id => id));
+                const availableUnits = mockUnits.filter(u => !linkedUnitIds.has(u.id));
+                const unitOptions = availableUnits
+                    .map(unit => `<option value="${unit.id}">${unit.unitId} (${unit.department})</option>`)
+                    .join('');
+
+                mainTitle.textContent = 'Add New User';
+                const formHtml = `
+                    <h2>New User Details</h2>
+                    <div class="form-grid">
+                        <label for="first-name">First Name:</label>
+                        <input type="text" id="first-name" required>
+
+                        <label for="last-name">Last Name:</label>
+                        <input type="text" id="last-name" required>
+
+                        <label for="email">Email:</label>
+                        <input type="email" id="email">
+
+                        <label for="uid">UID:</label>
+                        <input type="text" id="uid">
+
+                        <label for="permission">Permission:</label>
+                        <select id="permission">
+                            <option value="User">User</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+
+                        <label for="linked-unit">Linked Unit:</label>
+                        <select id="linked-unit">
+                            <option value="">None</option>
+                            ${unitOptions}
+                        </select>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                        <button id="save-user-btn" class="action-button" style="width: auto;">Save User</button>
+                        <button id="cancel-add-user-btn" class="action-button" style="width: auto; background-color: #6c757d;">Cancel</button>
+                    </div>
+                `;
+                contentArea.innerHTML = formHtml;
+
+                document.getElementById('save-user-btn').addEventListener('click', () => {
+                    const newUser = {
+                        id: Date.now(), // Simple unique ID
+                        firstName: document.getElementById('first-name').value.trim(),
+                        lastName: document.getElementById('last-name').value.trim(),
+                        email: document.getElementById('email').value,
+                        uid: document.getElementById('uid').value,
+                        permission: document.getElementById('permission').value,
+                        linkedUnitId: parseInt(document.getElementById('linked-unit').value) || null
+                    };
+
+                    if (!newUser.firstName || !newUser.lastName) {
+                        alert('First Name and Last Name are required.');
+                        return;
+                    } else {
+                        mockUsers.push(newUser);
+                    }
+                    logEvent('admin.html', 'CREATE_USER', `Created new user: ${newUser.firstName} ${newUser.lastName}`);
+
+                    localStorage.setItem('mockUsers', JSON.stringify(mockUsers));
+                    displayUserManagement(); // Go back to the user list
+                });
+
+                document.getElementById('cancel-add-user-btn').addEventListener('click', displayUserManagement);
+            }
+
+            function displayEditUserForm(userId) {
+                const userToEdit = mockUsers.find(user => user.id === userId);
+                if (!userToEdit) {
+                    alert('User not found!');
+                    displayUserManagement();
+                    return;
+                }
+
+                const linkedUnitIds = new Set(mockUsers
+                    .filter(u => u.id !== userId && u.linkedUnitId)
+                    .map(u => u.linkedUnitId));
+                const availableUnits = mockUnits.filter(u => !linkedUnitIds.has(u.id));
+                const unitOptions = availableUnits
+                    .map(unit => `<option value="${unit.id}" ${userToEdit.linkedUnitId === unit.id ? 'selected' : ''}>${unit.unitId} (${unit.department})</option>`)
+                    .join('');
+
+                mainTitle.textContent = 'Edit User';
+                const formHtml = `
+                    <h2>Edit User Details</h2>
+                    <div class="form-grid">
+                        <label for="first-name">First Name:</label>
+                        <input type="text" id="first-name" value="${userToEdit.firstName}" required>
+
+                        <label for="last-name">Last Name:</label>
+                        <input type="text" id="last-name" value="${userToEdit.lastName}" required>
+
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" value="${userToEdit.email || ''}">
+
+                        <label for="uid">UID:</label>
+                        <input type="text" id="uid" value="${userToEdit.uid || ''}">
+
+                        <label for="permission">Permission:</label>
+                        <select id="permission">
+                            <option value="User" ${userToEdit.permission === 'User' ? 'selected' : ''}>User</option>
+                            <option value="Supervisor" ${userToEdit.permission === 'Supervisor' ? 'selected' : ''}>Supervisor</option>
+                            <option value="Admin" ${userToEdit.permission === 'Admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+
+                        <label for="linked-unit">Linked Unit:</label>
+                        <select id="linked-unit">
+                            <option value="">None</option>
+                            ${unitOptions}
+                        </select>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                        <button id="save-user-btn" class="action-button" style="width: auto;">Save Changes</button>
+                        <button id="cancel-add-user-btn" class="action-button" style="width: auto; background-color: #6c757d;">Cancel</button>
+                    </div>
+                `;
+                contentArea.innerHTML = formHtml;
+
+                document.getElementById('save-user-btn').addEventListener('click', () => {
+                    const firstName = document.getElementById('first-name').value.trim();
+                    const lastName = document.getElementById('last-name').value.trim();
+
+                    if (!firstName || !lastName) {
+                        alert('First Name and Last Name are required.');
+                        return;
+                    }
+
+                    const userIndex = mockUsers.findIndex(u => u.id === userId);
+                    if (userIndex > -1) {
+                        mockUsers[userIndex] = {
+                            ...mockUsers[userIndex],
+                            firstName: firstName,
+                            lastName: lastName,
+                            email: document.getElementById('email').value,
+                            uid: document.getElementById('uid').value,
+                            permission: document.getElementById('permission').value,
+                            linkedUnitId: parseInt(document.getElementById('linked-unit').value) || null
+                        };
+                        localStorage.setItem('mockUsers', JSON.stringify(mockUsers));
+                        logEvent('admin.html', 'EDIT_USER', `Edited user: ${firstName} ${lastName} (ID: ${userId})`);
+                        displayUserManagement();
+                    }
+                });
+
+                document.getElementById('cancel-add-user-btn').addEventListener('click', displayUserManagement);
+            }
+
+            function deleteUser(userId) {
+                mockUsers = mockUsers.filter(user => user.id !== userId);
+                localStorage.setItem('mockUsers', JSON.stringify(mockUsers));
+                displayUserManagement(); // Refresh the user list
+            }
+
+            function displayAdminPanel() {
+                mainTitle.textContent = 'Admin Panel';
+                contentArea.innerHTML = initialContent;
+                // We must re-attach the listeners to the buttons inside the initialContent
+                document.getElementById('users-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    displayUserManagement();
+                });
+                document.getElementById('units-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    displayUnitManagement();
+                });
+                document.getElementById('logs-btn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    displayLogManagement();
+                });
+            }
+
+            function displayLogManagement() {
+                mainTitle.textContent = 'System Logs';
+                const logs = JSON.parse(localStorage.getItem('mockLogs')) || [];
+                const pages = ['admin.html', 'index.html', 'homepage.html', 'cad.html', 'dispatchhome.html'];
+
+                const pageButtonsHtml = pages.map(page => `<button class="action-button page-filter-btn" data-page="${page}" style="width: auto; font-size: 0.9em; padding: 8px 15px;">${page}</button>`).join('');
+
+                const viewHtml = `
+                    <div class="management-view">
+                        <div class="management-header">
+                            <h2>Activity Logs</h2>
+                            <div class="button-group">
+                                <button id="back-to-admin-btn" class="action-button" style="width: auto; font-size: 0.9em; padding: 8px 15px; background-color: #6c757d;">Back to Panel</button>
+                            </div>
+                        </div>
+
+                        <div id="recent-logs-widget" style="margin-bottom: 20px;">
+                            <h3>250 Most Recent Logs</h3>
+                            <div id="recent-logs-content" style="max-height: 200px; overflow-y: auto; border: 1px solid #999; padding: 10px; background: #e9ecef; border-radius: 4px;"></div>
+                        </div>
+
+                        <div id="page-filters" style="margin-bottom: 20px;">
+                            <h3>Filter Logs by Page</h3>
+                            <div class="button-group">${pageButtonsHtml}</div>
+                        </div>
+
+                        <div id="log-display-area">
+                            <h3 id="log-display-title">All Logs</h3>
+                            <div id="log-display-content" style="max-height: 300px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+                `;
+                contentArea.innerHTML = viewHtml;
+
+                document.getElementById('back-to-admin-btn').addEventListener('click', displayAdminPanel);
+
+                function renderLogs(containerId, logArray) {
+                    const container = document.getElementById(containerId);
+                    if (logArray.length === 0) {
+                        container.innerHTML = '<p style="text-align: center;">No logs to display.</p>';
+                        return;
+                    }
+                    const tableHtml = `
+                        <table class="user-table" style="font-size: 0.8em;">
+                            <thead><tr><th>Timestamp</th><th>Page</th><th>Type</th><th>Message</th></tr></thead>
+                            <tbody>
+                                ${logArray.map(log => `
+                                    <tr>
+                                        <td>${new Date(log.timestamp).toLocaleString()}</td>
+                                        <td>${log.page}</td>
+                                        <td>${log.type}</td>
+                                        <td>${log.message}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>`;
+                    container.innerHTML = tableHtml;
+                }
+
+                // Render Recent Logs
+                const recentLogs = logs.slice(-250).reverse();
+                renderLogs('recent-logs-content', recentLogs);
+
+                // Render All Logs initially
+                renderLogs('log-display-content', [...logs].reverse());
+
+                // Add event listeners to page filter buttons
+                document.querySelectorAll('.page-filter-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const page = e.target.dataset.page;
+                        document.getElementById('log-display-title').textContent = `Logs for ${page}`;
+                        const filteredLogs = logs.filter(log => log.page === page).reverse();
+                        renderLogs('log-display-content', filteredLogs);
+                    });
+                });
+            }
+
+            // --- Event Listeners ---
+
+            // Set up the initial panel and its button listeners
+            displayAdminPanel();
+        });
+    </script>
+
+
+</body>
+</html>

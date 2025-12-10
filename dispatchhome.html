@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD - MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            box-shadow: 
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            width: 90vw; /* Changed from 450px to 90% of the viewport width */
+            max-width: 1400px; /* Added a max-width for very large screens */
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        h2 {
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .content-area h2 {
+            border-bottom: none;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .call-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .call-details-table th,
+        .call-details-table td {
+            border: 1px solid var(--button-bg);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .call-details-table th {
+            background-color: #d8dde4;
+            font-weight: 700;
+            width: 130px; /* Fixed width for labels */
+        }
+
+        /* Styles for the Create Call form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+        .form-grid label {
+            font-weight: bold;
+            text-align: right;
+        }
+        .form-grid input, .form-grid textarea {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            box-sizing: border-box;
+        }
+        .notes-container { grid-column: 1 / -1; }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        #top-button-bar {
+            display: flex;
+            /* The negative margin pulls the container to fill the parent's padding */
+            margin: -40px -40px 25px -40px; 
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .top-button {
+            flex: 1; /* Distribute space equally */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: none;
+            border-left: 1px solid #3a3a3a; /* Separator line */
+            border-right: 1px solid #6a6a6a; /* Separator line */
+            padding: 15px 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease-in-out;
+        }
+
+        .top-button:first-child {
+            border-left: none;
+        }
+
+        .top-button:last-child {
+            border-right: none;
+        }
+
+        .top-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .top-button:active {
+            background-color: var(--accent-color);
+        }
+
+        /* Style for the active/current page button in the top bar */
+        .top-button.active, .top-button.active:hover {
+            background-color: #32CD32; /* Bright Lime Green */
+            color: #000000;  /* Black text for contrast */
+            text-shadow: none;
+            cursor: default;
+        }
+
+        /* Styles for the new CAD dropdown row */
+        #cad-dropdown-row {
+            display: none; /* Hidden by default */
+            flex-direction: row;
+            justify-content: flex-start;
+            background-color: var(--button-bg);
+            margin: -25px -40px 25px -40px; /* Position it right under the top bar */
+            padding: 5px 40px;
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .dropdown-link {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--button-text);
+            text-decoration: none;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-link:hover {
+            background-color: #5a5a5a;
+        }
+
+        /* Custom Context Menu Styles */
+        #context-menu {
+            position: absolute;
+            display: none;
+            background-color: #f1f1f1;
+            border: 1px solid #ccc;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
+            min-width: 160px;
+            border-radius: 4px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.9em;
+        }
+
+        .context-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            position: relative; /* For submenu positioning */
+        }
+
+        .context-menu-item:hover {
+            background-color: #d8dde4;
+        }
+
+        .context-menu-item.has-submenu::after {
+            content: '▶';
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8em;
+        }
+
+        .context-submenu {
+            display: none;
+            position: absolute;
+            left: 100%;
+            top: -1px; /* Align with parent item */
+            background-color: #f1f1f1;
+            border: 1px solid #ccc;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+            min-width: 160px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .context-menu-item:hover > .context-submenu {
+            display: block;
+        }
+
+        .context-submenu .context-menu-item {
+            white-space: nowrap;
+        }
+
+        .context-menu-separator {
+            height: 1px;
+            background-color: #ccc;
+            margin: 4px 0;
+        }
+
+        /* Ensure table rows have a data attribute */
+        .unit-row {
+            cursor: default; /* Change from pointer to default */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <div id="top-button-bar">
+                <button class="top-button" id="dispatch-home-btn" style="flex-grow: 1.5;">Dispatch Home</button>
+                <button class="top-button" id="create-call-btn">Create Call</button>
+                <button class="top-button" id="unit-board-btn">Unit Board</button>
+                <button class="top-button" id="active-calls-btn">Active Calls</button>
+                <button class="top-button" id="ncic-btn">NCIC</button>
+                <button class="top-button" id="map-btn">Map</button>
+                <button class="top-button">Menu</button>
+            </div>
+            <h1>Dispatch Home</h1>
+            <div class="content-area">
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%; border: 2px dashed #888; background-color: #d0d5de; border-radius: 5px;">
+                    <h2 style="font-size: 1.5em; color: #555; text-align: center;">Widgets for tabs coming soon</h2>
+                </div>
+            </div>
+            <div id="button-container">
+                <a href="homepage.html"><button class="action-button" style="width: auto; padding: 10px 20px; font-size: 0.9em;">Go Back</button></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Context Menu HTML -->
+    <div id="context-menu">
+        <div class="context-menu-item has-submenu" id="change-status-menu">
+            Change Status
+            <div class="context-submenu" id="status-submenu">
+                <!-- Status options will be populated here -->
+            </div>
+        </div>
+        <div class="context-menu-item has-submenu" id="assign-call-menu">
+            Assign Call
+            <div class="context-submenu" id="assign-submenu"></div>
+        </div>
+        <div class="context-menu-item" id="clear-unit-action">Clear Unit</div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // --- Session Check ---
+            try {
+                const response = await fetch('/refresh');
+                if (!response.ok) throw new Error('Unauthorized');
+                // We are logged in
+            } catch (e) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const contentArea = document.querySelector('.content-area');
+            const initialContent = contentArea.innerHTML; // Store the initial content
+            const mainTitle = document.querySelector('h1');
+
+            const dispatchHomeBtn = document.getElementById('dispatch-home-btn');
+            const createCallBtn = document.getElementById('create-call-btn');
+            const unitBoardBtn = document.getElementById('unit-board-btn');
+            const activeCallsBtn = document.getElementById('active-calls-btn');
+            const ncicBtn = document.getElementById('ncic-btn');
+            const mapBtn = document.getElementById('map-btn');
+
+            let mockActiveCalls = JSON.parse(localStorage.getItem('mockActiveCalls'));
+            if (!mockActiveCalls) {
+                mockActiveCalls = [];
+                localStorage.setItem('mockActiveCalls', JSON.stringify(mockActiveCalls));
+            }
+
+            // --- View Rendering Functions ---
+
+            function setActiveButton(activeBtn) {
+                const topButtons = document.querySelectorAll('.top-button');
+                topButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                // Then, add 'active' class to the specified button
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+            }
+
+            function displayActiveCalls() {
+                mainTitle.textContent = 'Dispatch Home';
+                // Re-read from localStorage to ensure the list is current
+                mockActiveCalls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+
+                let html = '<h2>Active Calls</h2>';
+                if (mockActiveCalls.length === 0) {
+                    html += '<p>No active calls.</p>';
+                } else {
+                    mockActiveCalls.forEach(call => {
+                        html += `
+                            <div class="call-summary" data-call-id="${call.id}" style="border: 1px solid #aaa; padding: 10px; margin-bottom: 10px; border-radius: 4px; cursor: pointer; font-size: 0.9em;">
+                                <p style="margin: 0 0 5px 0;"><strong>Run Number:</strong> ${call.id} | <strong>Call Type:</strong> ${call.callType || 'N/A'}</p>
+                                <p style="margin: 0 0 5px 0;"><strong>Address:</strong> ${call.location || 'N/A'}</p>
+                                <p style="margin: 0 0 5px 0;"><strong>Location:</strong> ${call.businessName || 'N/A'}</p>
+                                <p style="margin: 0;"><strong>Assigned Units:</strong> ${Array.isArray(call.units) ? call.units.join(', ') : call.units}</p>
+                            </div>
+                        `;
+                    });
+                }
+                contentArea.innerHTML = html;
+
+                // Add event listeners to the new call summary divs
+                document.querySelectorAll('.call-summary').forEach(div => {
+                    div.addEventListener('click', (e) => {
+                        displayCallDetails(e.currentTarget.dataset.callId);
+                    });
+                });
+            }
+
+            function displayUnitStatus() {
+                mainTitle.textContent = 'Unit Board';
+                const mockUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                const mockUsers = JSON.parse(localStorage.getItem('mockUsers')) || [];
+
+                const validUnits = mockUnits.filter(unit => unit && unit.unitId);
+
+                let html = '<h2>Unit Board</h2>';
+                if (validUnits.length === 0) {
+                    html += '<p>No units are logged in.</p>';
+                } else {
+                     html += `
+                        <table class="call-details-table" style="font-size: 0.9em;">
+                            <thead><tr><th>Unit ID</th><th>Assignment</th><th>Status</th><th>Name</th></tr></thead>
+                            <tbody id="unit-board-body">`;
+                    validUnits.forEach(unit => {
+                        // Find the linked user
+                        const user = mockUsers.find(u => u.linkedUnitId === unit.id);
+                        const name = user ? `${user.lastName}, ${user.firstName}` : 'N/A';
+
+                        // Ensure status and assignment properties exist, providing defaults if not
+                        const status = unit.status || 'Available';
+                        const assignment = unit.assignment || 'None';
+
+                        html += `
+                            <tr class="unit-row" data-unit-id="${unit.unitId}">
+                                <td>${unit.unitId}</td>
+                                <td>${assignment}</td>
+                                <td>${status}</td>
+                                <td>${name}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                }
+                // Make the content area take up more space for the table
+                contentArea.style.height = 'calc(100% - 40px)'; // Adjust height to fill space
+                contentArea.innerHTML = `<div style="height: 100%; overflow-y: auto;">${html}</div>`;
+
+                // --- Context Menu Logic ---
+                const contextMenu = document.getElementById('context-menu');
+                const unitBoardBody = document.getElementById('unit-board-body');
+
+                if (unitBoardBody) {
+                    unitBoardBody.addEventListener('contextmenu', (e) => {
+                        e.preventDefault();
+                        const row = e.target.closest('tr');
+                        if (!row) return;
+
+                        const unitId = row.dataset.unitId;
+                        if (!unitId) return;
+
+                        // Populate submenus
+                        populateStatusMenu(unitId);
+                        populateAssignMenu(unitId);
+                        setupClearAction(unitId);
+
+                        contextMenu.style.display = 'block';
+                        contextMenu.style.left = `${e.pageX}px`;
+                        contextMenu.style.top = `${e.pageY}px`;
+                    });
+                }
+
+                // Hide context menu on regular click
+                window.addEventListener('click', () => {
+                    contextMenu.style.display = 'none';
+                });
+            }
+
+            function populateStatusMenu(unitId) {
+                const statusSubmenu = document.getElementById('status-submenu');
+                const statuses = ["Available", "Unavailable", "Dispatched", "Responding", "Arrived"];
+                statusSubmenu.innerHTML = statuses.map(s => `<div class="context-menu-item" data-status="${s}">${s}</div>`).join('');
+
+                statusSubmenu.querySelectorAll('.context-menu-item').forEach(item => {
+                    item.onclick = () => {
+                        const newStatus = item.dataset.status;
+                        const allUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                        const unitIndex = allUnits.findIndex(u => u.unitId === unitId);
+                        if (unitIndex > -1) {
+                            allUnits[unitIndex].status = newStatus;
+                            localStorage.setItem('mockUnits', JSON.stringify(allUnits));
+                            displayUnitStatus(); // Refresh board
+                        }
+                    };
+                });
+            }
+
+            function populateAssignMenu(unitId) {
+                const assignSubmenu = document.getElementById('assign-submenu');
+                const activeCalls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+
+                if (activeCalls.length === 0) {
+                    assignSubmenu.innerHTML = '<div class="context-menu-item" style="cursor: default;">No Active Calls</div>';
+                    return;
+                }
+
+                assignSubmenu.innerHTML = activeCalls.map(c => `<div class="context-menu-item" data-call-id="${c.id}">${c.id}: ${c.callType}</div>`).join('');
+
+                assignSubmenu.querySelectorAll('.context-menu-item').forEach(item => {
+                    item.onclick = () => {
+                        const callId = item.dataset.callId;
+                        const allUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                        const allCalls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+
+                        const unitIndex = allUnits.findIndex(u => u.unitId === unitId);
+                        const callIndex = allCalls.findIndex(c => c.id === callId);
+
+                        if (unitIndex > -1) {
+                            allUnits[unitIndex].assignment = callId;
+                            allUnits[unitIndex].status = 'Dispatched'; // Automatically set status
+                            localStorage.setItem('mockUnits', JSON.stringify(allUnits));
+                        }
+                        if (callIndex > -1 && !allCalls[callIndex].units.includes(unitId)) {
+                            allCalls[callIndex].units.push(unitId);
+                            localStorage.setItem('mockActiveCalls', JSON.stringify(allCalls));
+                        }
+                        displayUnitStatus(); // Refresh board
+                    };
+                });
+            }
+
+            function setupClearAction(unitId) {
+                document.getElementById('clear-unit-action').onclick = () => {
+                    const allUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                    const unitIndex = allUnits.findIndex(u => u.unitId === unitId);
+
+                    if (unitIndex > -1) {
+                        // Also remove from call if assigned
+                        const oldAssignment = allUnits[unitIndex].assignment;
+                        // ... logic to remove unit from call's unit list in mockActiveCalls ...
+
+                        allUnits[unitIndex].status = 'Available';
+                        allUnits[unitIndex].assignment = 'None';
+                        localStorage.setItem('mockUnits', JSON.stringify(allUnits));
+                        displayUnitStatus(); // Refresh board
+                    }
+                };
+            }
+
+            function displayCallDetails(callId) {
+                const call = mockActiveCalls.find(c => c.id === callId);
+                if (!call) return;
+
+                mainTitle.textContent = `Details for Run: ${callId}`;
+                let notesHtml = call.notes.map(note => `<p style="margin: 0 0 5px 0;">${note}</p>`).join('');
+
+                const callDetailHtml = `
+                    <h2>Call Details</h2>
+                    <div class="form-grid">
+                        <label>Call Type:</label><span>${call.callType || 'N/A'}</span>
+                        <label>Incident Address:</label><span>${call.location}</span>
+                        <label>Incident Cross Street:</label><span>${call.crossStreet}</span>
+                        <label>Business or Resident Name:</label><span>${call.businessName}</span>
+                        <label>Caller's Name:</label><span>${call.callerName}</span>
+                        <label>Callback Number:</label><span>${call.callback}</span>
+                        <label>Units Assigned:</label><span>${Array.isArray(call.units) ? call.units.join(', ') : call.units}</span>
+                        <label>Operations Channel:</label><span>${call.opsChannel}</span>
+                        <div class="notes-container">
+                            <label style="text-align: left; display: block; margin-bottom: 5px;">Notes:</label>
+                            <div id="notes-display" style="margin-bottom: 10px; border: 1px solid #888; padding: 10px; min-height: 50px; background-color: #e9ecef; border-radius: 4px;">${notesHtml}</div>
+                            <textarea id="call-notes" name="call-notes" rows="1" style="overflow-y: hidden; resize: none;"></textarea>
+                            <button id="add-note-btn" class="action-button" style="width: auto; padding: 8px 15px; margin-top: 5px; box-shadow: none; transform: none;">Add Note</button>
+                        </div>
+                    </div>
+                    <div id="button-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+                         <button id="return-to-calls-btn" class="action-button" style="width: auto;">Return to Active Calls</button>
+                         <button id="close-call-btn" data-call-id="${callId}" class="action-button" style="width: auto; background-color: #d9534f;">Close Call</button>
+                    </div>
+                `;
+                contentArea.innerHTML = callDetailHtml;
+
+                // Logic for adding a note to an existing call
+                document.getElementById('add-note-btn').addEventListener('click', () => {
+                    const notesInput = document.getElementById('call-notes');
+                    if (notesInput.value.trim() !== '') {
+                        const timestamp = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+                        const newNote = `[${timestamp} EST] ${notesInput.value}`;
+                        call.notes.push(newNote);
+                        localStorage.setItem('mockActiveCalls', JSON.stringify(mockActiveCalls));
+                        displayCallDetails(callId); // Refresh the view
+                    }
+                });
+
+                // Auto-expanding textarea logic
+                const notesInput = document.getElementById('call-notes');
+                notesInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+
+                // Logic for closing a call
+                document.getElementById('close-call-btn').addEventListener('click', (e) => {
+                    const callIdToClose = e.currentTarget.dataset.callId;
+                    mockActiveCalls = mockActiveCalls.filter(c => c.id !== callIdToClose);
+                    localStorage.setItem('mockActiveCalls', JSON.stringify(mockActiveCalls));
+                    activeCallsBtn.click(); // Go back to active calls list
+                });
+
+                // Logic for returning to the active calls list
+                document.getElementById('return-to-calls-btn').addEventListener('click', () => {
+                    activeCallsBtn.click();
+                });
+            }
+
+            // Event listener for the Dispatch Home button
+            dispatchHomeBtn.addEventListener('click', () => {
+                mainTitle.textContent = 'Dispatch Home';
+                contentArea.innerHTML = initialContent;
+            });
+
+            // Event listener for Create Call button
+            createCallBtn.addEventListener('click', () => {
+                mainTitle.textContent = 'Create A Call';
+                const createCallHtml = `
+                    <h2>Create New Call</h2>
+                    <div class="form-grid">
+                        <label for="call-type">Call Type:</label>
+                        <input type="text" id="call-type" name="call-type">
+
+                        <label for="incident-address">Incident Address:</label>
+                        <input type="text" id="incident-address" name="incident-address">
+
+                        <label for="cross-street">Incident Cross Street:</label>
+                        <input type="text" id="cross-street" name="cross-street">
+
+                        <label for="business-name">Business or Resident Name:</label>
+                        <input type="text" id="business-name" name="business-name">
+
+                        <label for="caller-name">Caller's Name:</label>
+                        <input type="text" id="caller-name" name="caller-name">
+
+                        <label for="callback-number">Callback Number:</label>
+                        <input type="text" id="callback-number" name="callback-number">
+
+                        <label for="units-assigned">Units Assigned:</label>
+                        <input type="text" id="units-assigned" name="units-assigned">
+
+                        <label for="ops-channel">Operations Channel:</label>
+                        <input type="text" id="ops-channel" name="ops-channel">
+
+                        <div class="notes-container">
+                            <label for="call-notes" style="text-align: left; display: block; margin-bottom: 5px;">Notes:</label>
+                            <div id="notes-display" style="margin-bottom: 10px; border: 1px solid #888; padding: 10px; min-height: 50px; background-color: #e9ecef; border-radius: 4px;"></div>
+                            <textarea id="call-notes" name="call-notes" rows="1" style="overflow-y: hidden; resize: none;"></textarea>
+                            <button id="add-note-btn" class="action-button" style="width: auto; padding: 8px 15px; margin-top: 5px; box-shadow: none; transform: none;">Add Note</button>
+                        </div>
+                    </div>
+                     <div id="button-container" style="justify-content: flex-end; margin-top: 20px;"><button id="submit-call-btn" class="action-button" style="width: auto;">Create Call</button></div>
+                `;
+                contentArea.innerHTML = createCallHtml;
+
+                // Add event listener for the new "Add Note" button
+                document.getElementById('add-note-btn').addEventListener('click', () => {
+                    const notesInput = document.getElementById('call-notes');
+                    const notesDisplay = document.getElementById('notes-display');
+                    if (notesInput.value.trim() !== '') {
+                        const timestamp = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+                        const newNote = document.createElement('p');
+                        newNote.style.margin = '0 0 5px 0';
+                        newNote.textContent = `[${timestamp} EST] ${notesInput.value}`;
+                        notesDisplay.appendChild(newNote);
+                        notesInput.value = ''; // Clear the textarea
+                        notesInput.style.height = 'auto'; // Reset height after adding note
+                    }
+                });
+
+                // Also add note on Enter key press
+                document.getElementById('call-notes').addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault(); // Prevent new line in textarea
+                        document.getElementById('add-note-btn').click();
+                    }
+                });
+
+                // Auto-expanding textarea logic
+                const notesInput = document.getElementById('call-notes');
+                notesInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+
+                // Add event listener for the "Create Call" button
+                document.getElementById('submit-call-btn').addEventListener('click', () => {
+                    const notes = Array.from(document.getElementById('notes-display').children).map(p => p.textContent);
+                    
+                    // Get and increment run number
+                    let lastRunNumber = parseInt(localStorage.getItem('lastRunNumber') || '0');
+                    lastRunNumber++;
+                    localStorage.setItem('lastRunNumber', lastRunNumber);
+                    const newRunId = lastRunNumber.toString().padStart(5, '0');
+
+                    const newCall = {
+                        id: newRunId,
+                        callType: document.getElementById('call-type').value,
+                        location: document.getElementById('incident-address').value,
+                        crossStreet: document.getElementById('cross-street').value,
+                        businessName: document.getElementById('business-name').value,
+                        callerName: document.getElementById('caller-name').value,
+                        callback: document.getElementById('callback-number').value,
+                        units: document.getElementById('units-assigned').value.split(',').map(u => u.trim()),
+                        opsChannel: document.getElementById('ops-channel').value,
+                        notes: notes
+                    };
+
+                    mockActiveCalls.push(newCall);
+                    localStorage.setItem('mockActiveCalls', JSON.stringify(mockActiveCalls));
+
+                    // Switch to active calls view
+                    activeCallsBtn.click();
+                });
+            });
+
+            // Event listener for Unit Board button
+            unitBoardBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                setActiveButton(unitBoardBtn);
+                displayUnitStatus();
+            });
+
+            // Event listener for Active Calls button
+            activeCallsBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                displayActiveCalls();
+                setActiveButton(activeCallsBtn);
+            });
+
+            // Event listener for NCIC button
+            ncicBtn.addEventListener('click', () => {
+                contentArea.innerHTML = '<h2>NCIC Lookup</h2><p>NCIC interface will be here.</p>';
+            });
+
+            // Event listener for Map button
+            mapBtn.addEventListener('click', () => {
+                const mapHtml = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h2 style="margin: 0;">Live Map</h2>
+                        <div id="map-search-container" style="display: flex; gap: 5px; width: 50%;">
+                            <input type="text" id="map-address-input" placeholder="Enter address to search" style="flex-grow: 1; padding: 8px; border-radius: 4px; border: 1px solid #555;">
+                            <button id="map-search-btn" class="action-button" style="width: auto; padding: 8px 15px; margin: 0; box-shadow: none; transform: none;">Search</button>
+                        </div>
+                    </div>
+                    <iframe 
+                        id="map-iframe"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.333347353228!2d-74.0042493845951!3d40.71068897933201!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25a21f3923907%3A0x87132968333b3b38!2sOne%20Police%2Plaza!5e0!3m2!1sen!2sus!4v1672868858485!5m2!1sen!2sus" 
+                        width="100%" 
+                        height="90%" 
+                        style="border:0; border-radius: 5px; pointer-events: auto;" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>`;
+                contentArea.innerHTML = mapHtml;
+
+                // Add event listener for the new search button
+                document.getElementById('map-search-btn').addEventListener('click', () => {
+                    const notesInput = document.getElementById('call-notes');
+                    const notesDisplay = document.getElementById('notes-display');
+                    if (notesInput.value.trim() !== '') {
+                        const address = document.getElementById('map-address-input').value;
+                        const mapIframe = document.getElementById('map-iframe');
+                        if (address && mapIframe) {
+                            mapIframe.src = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>On Duty - MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            box-shadow: 
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            width: 90vw; /* Changed from 450px to 90% of the viewport width */
+            max-width: 1400px; /* Added a max-width for very large screens */
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        h2 {
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        #top-button-bar {
+            display: flex;
+            /* The negative margin pulls the container to fill the parent's padding */
+            margin: -40px -40px 25px -40px; 
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .top-button {
+            flex: 1; /* Distribute space equally */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: none;
+            border-left: 1px solid #3a3a3a; /* Separator line */
+            border-right: 1px solid #6a6a6a; /* Separator line */
+            padding: 15px 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease-in-out;
+        }
+
+        .top-button:first-child {
+            border-left: none;
+        }
+
+        .top-button:last-child {
+            border-right: none;
+        }
+
+        .top-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .top-button:active {
+            background-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <div id="top-button-bar">
+                <button class="top-button">Enroute</button>
+                <button class="top-button">Arrive</button>
+                <button class="top-button">Clear</button>
+                <button class="top-button">Dispatch</button>
+                <button class="top-button">NCIC</button>
+                <button class="top-button">Self Init</button>
+                <button class="top-button">CAD</button>
+                <button class="top-button">Menu</button>
+            </div>
+            <h1>On Duty</h1>
+            <div class="content-area">
+                <div id="officer-status">
+                    <h2>Status</h2>
+                    <p>10-8, In Service</p>
+                </div>
+                <div id="active-call">
+                    <h2>Active Call</h2>
+                    <p>No active call.</p>
+                </div>
+            </div>
+            <div id="button-container">
+                <a href="homepage.html"><button class="action-button">Go Back</button></a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

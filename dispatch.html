@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD - MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            box-shadow: 
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            width: 90vw; /* Changed from 450px to 90% of the viewport width */
+            max-width: 1400px; /* Added a max-width for very large screens */
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        h2 {
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .call-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .call-details-table th,
+        .call-details-table td {
+            border: 1px solid var(--button-bg);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .call-details-table th {
+            background-color: #d8dde4;
+            font-weight: 700;
+            width: 130px; /* Fixed width for labels */
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        #top-button-bar {
+            display: flex;
+            /* The negative margin pulls the container to fill the parent's padding */
+            margin: -40px -40px 25px -40px; 
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .top-button {
+            flex: 1; /* Distribute space equally */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: none;
+            border-left: 1px solid #3a3a3a; /* Separator line */
+            border-right: 1px solid #6a6a6a; /* Separator line */
+            padding: 15px 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease-in-out;
+        }
+
+        .top-button:first-child {
+            border-left: none;
+        }
+
+        .top-button:last-child {
+            border-right: none;
+        }
+
+        .top-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .top-button:active {
+            background-color: var(--accent-color);
+        }
+
+        /* Style for the active/current page button in the top bar */
+        .top-button.active, .top-button.active:hover {
+            background-color: #32CD32; /* Bright Lime Green */
+            color: #000000;  /* Black text for contrast */
+            text-shadow: none;
+            cursor: default;
+        }
+
+        /* Styles for the new CAD dropdown row */
+        #cad-dropdown-row {
+            display: none; /* Hidden by default */
+            flex-direction: row;
+            justify-content: flex-start;
+            background-color: var(--button-bg);
+            margin: -25px -40px 25px -40px; /* Position it right under the top bar */
+            padding: 5px 40px;
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .dropdown-link {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--button-text);
+            text-decoration: none;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-link:hover {
+            background-color: #5a5a5a;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <div id="top-button-bar">
+                <button class="top-button" id="enroute-btn">Enroute</button>
+                <button class="top-button" id="arrive-btn">Arrive</button>
+                <button class="top-button" id="clear-btn">Clear</button>
+                <button class="top-button active" id="dispatch-btn">Dispatch</button>
+                <button class="top-button">NCIC</button>
+                <button class="top-button">Self Init</button>
+                <button class="top-button" id="cad-btn">CAD</button>
+                <button class="top-button">Menu</button>
+            </div>
+            <div id="cad-dropdown-row">
+                <a href="cad.html" class="dropdown-link" id="cad-home-link">CAD Home</a>
+                <a href="#" class="dropdown-link" id="active-calls-link">Active Calls</a>
+                <a href="#" class="dropdown-link" id="unit-status-link">Unit Status</a>
+            </div>
+            <h1>CAD System</h1>
+            <div class="content-area">
+                <div id="officer-status">
+                    <h2>Status</h2>
+                    <p id="status-text">10-8, Dispatched</p>
+                </div>
+                <div id="active-call">
+                    <h2>Active Call</h2>
+                    <table class="call-details-table">
+                        <tbody>
+                            <tr>
+                                <th>Nature:</th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Location:</th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Cross Street:</th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Narrative:</th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Radio Channel:</th>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <th>Units:</th>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <!-- TODO: Add functionality for call assignment and populating these fields. -->
+                </div>
+            </div>
+            <div id="button-container">
+                <a id="go-back-link" href="homepage.html"><button class="action-button" style="width: auto; padding: 10px 20px; font-size: 0.9em;">Go Back</button></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // --- Session Check ---
+            let currentUser = null;
+            try {
+                const response = await fetch('/refresh');
+                if (!response.ok) throw new Error('Unauthorized');
+                const data = await response.json();
+                currentUser = data.user;
+            } catch (e) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const statusText = document.getElementById('status-text');
+            const topButtons = document.querySelectorAll('.top-button');
+
+            const cadBtn = document.getElementById('cad-btn');
+            const enrouteBtn = document.getElementById('enroute-btn');
+            const arriveBtn = document.getElementById('arrive-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const dispatchBtn = document.getElementById('dispatch-btn');
+            const cadDropdown = document.getElementById('cad-dropdown-row');
+            const activeCallsLink = document.getElementById('active-calls-link');
+            const unitStatusLink = document.getElementById('unit-status-link');
+            const contentArea = document.querySelector('.content-area');
+
+            // Function to manage which button is illuminated
+            function setActiveButton(activeBtn) {
+                // First, remove 'active' class from all buttons
+                topButtons.forEach(btn => {
+                    if (btn.id !== 'dispatch-btn') // Don't remove active from the main page button
+                    btn.classList.remove('active');
+                });
+                // Then, add 'active' class to the specified button
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+            }
+
+            // --- View Rendering Functions ---
+
+            function displayActiveCalls() {
+                let html = '<h2>Active Calls</h2>';
+                if (mockActiveCalls.length === 0) {
+                    html += '<p>No active calls.</p>';
+                } else {
+                    mockActiveCalls.forEach(call => {
+                        html += `
+                            <div class="call-summary" style="border: 1px solid #aaa; padding: 10px; margin-bottom: 15px; border-radius: 4px;">
+                                <p><strong>Call ID:</strong> ${call.id}</p>
+                                <p><strong>Nature:</strong> ${call.nature}</p>
+                                <p><strong>Location:</strong> ${call.location}</p>
+                                <p><strong>Assigned Units:</strong> ${call.units.join(', ')}</p>
+                            </div>
+                        `;
+                    });
+                }
+                contentArea.innerHTML = html;
+            }
+
+            function displayUnitStatus() {
+                let html = '<h2>Unit Status</h2>';
+                if (mockUnits.length === 0) {
+                    html += '<p>No units are logged in.</p>';
+                } else {
+                     html += `
+                        <table class="call-details-table">
+                            <thead><tr><th>Unit</th><th>Status</th><th>Assigned Call</th></tr></thead>
+                            <tbody>`;
+                    mockUnits.forEach(unit => {
+                        html += `
+                            <tr>
+                                <td>${unit.id}</td>
+                                <td>${unit.status}</td>
+                                <td>${unit.assignedCallId || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                }
+                contentArea.innerHTML = html;
+            }
+
+            // Event listener for the CAD button
+            cadBtn.addEventListener('click', () => {
+                // Toggle the dropdown's visibility
+                if (cadDropdown.style.display === 'flex') {
+                    cadDropdown.style.display = 'none';
+                } else {
+                    cadDropdown.style.display = 'flex';
+                }
+            });
+            
+            // Event listener for Active Calls link
+            activeCallsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                displayActiveCalls();
+            });
+
+            // Event listener for Unit Status link
+            unitStatusLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                displayUnitStatus();
+            });
+
+            // Event listener for the Dispatch button (on the dispatch page)
+            dispatchBtn.addEventListener('click', () => {
+                // It's the current page, so it just ensures it's active
+                setActiveButton(dispatchBtn);
+            });
+
+            // Event listener for the Enroute button
+            enrouteBtn.addEventListener('click', () => {
+                statusText.textContent = '10-17 Responding';
+                setActiveButton(enrouteBtn);
+            });
+
+            // Event listener for the Arrive button
+            arriveBtn.addEventListener('click', () => {
+                statusText.textContent = '10-23, Arrived';
+                setActiveButton(arriveBtn);
+            });
+
+            // Event listener for the Clear button
+            clearBtn.addEventListener('click', () => {
+                window.location.href = 'cad.html';
+            });
+
+            function loadCallData() {
+                // Use currentUser.unitId from session instead of URL param
+                if (!currentUser || !currentUser.unitId) {
+                    document.querySelector('.content-area').innerHTML = '<p>No unit specified.</p>';
+                    return;
+                }
+
+                const allUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                const allCalls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+
+                const currentUnit = allUnits.find(u => u.unitId === currentUser.unitId);
+                const assignedCallId = currentUnit ? currentUnit.assignment : null;
+                const assignedCall = assignedCallId ? allCalls.find(c => c.id === assignedCallId) : null;
+
+                const tableBody = document.querySelector('.call-details-table tbody');
+                if (assignedCall) {
+                    tableBody.innerHTML = `
+                        <tr><th>Nature:</th><td>${assignedCall.callType || 'N/A'}</td></tr>
+                        <tr><th>Location:</th><td>${assignedCall.location || 'N/A'}</td></tr>
+                        <tr><th>Cross Street:</th><td>${assignedCall.crossStreet || 'N/A'}</td></tr>
+                        <tr><th>Narrative:</th><td>${assignedCall.notes.join('<br>') || 'N/A'}</td></tr>
+                        <tr><th>Radio Channel:</th><td>${assignedCall.opsChannel || 'N/A'}</td></tr>
+                        <tr><th>Units:</th><td>${assignedCall.units.join(', ') || 'N/A'}</td></tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="2" style="text-align: center;">No call assigned.</td></tr>';
+                }
+            }
+
+            // Initial load
+            loadCallData();
+
+            // Set an interval to refresh the call data every 5 seconds
+            // This simulates real-time updates from dispatch
+            setInterval(() => {
+                loadCallData();
+            }, 5000);
+        });
+    </script>
+
+</body>
+</html>

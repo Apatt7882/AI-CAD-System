@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile AI MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --toughbook-bezel: #7a7a7a;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 
+                /* Outer shadow for depth */
+                0 10px 30px rgba(0,0,0,0.6),
+                /* Inner beveled effect */
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 20px 30px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            width: 320px;
+        }
+
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #555;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: 2px solid var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        #login-button {
+            width: 100%;
+            padding: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+        }
+
+        #login-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        #login-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+            background-color: var(--accent-color);
+        }
+
+        #register-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        #register-link a {
+            color: var(--text-color);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--screen-bg);
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: left;
+            position: relative;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .modal-content h2 {
+            font-family: 'Orbitron', sans-serif;
+            margin-top: 0;
+            border-bottom: 1px solid #999;
+            padding-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .modal-content .input-group {
+            margin-bottom: 15px;
+        }
+
+        .modal-content .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-content .action-button {
+            width: auto;
+            padding: 10px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 2px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+        }
+
+        .modal-content .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .modal-content .action-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        .modal-content .action-button.cancel {
+            background-color: #6c757d;
+        }
+        .modal-content .action-button.cancel:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <div class="login-container">
+                <h1>Mobile AI MDT</h1>
+                <form id="login-form" onsubmit="return false;">
+                    <div class="input-group">
+                        <label for="unit-id">Unit ID</label>
+                        <input type="text" id="unit-id" name="unit-id" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" id="login-button">Login</button>
+                    <div id="register-link">
+                        <a id="open-register-modal">Register</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span id="close-register-modal" class="modal-close-btn">&times;</span>
+            <h2>Registration Request</h2>
+            <form id="register-form" onsubmit="return false;">
+                <div class="input-group">
+                    <label for="reg-first-name">First Name</label>
+                    <input type="text" id="reg-first-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-last-name">Last Name</label>
+                    <input type="text" id="reg-last-name" required>
+                </div>
+                <div class="input-group">
+                    <label for="reg-email">Email (Optional)</label>
+                    <input type="email" id="reg-email">
+                </div>
+                <div class="input-group">
+                    <label for="reg-uid">Discord UID</label>
+                    <input type="text" id="reg-uid" required>
+                </div>
+                <div class="button-group">
+                    <button type="button" id="cancel-register-btn" class="action-button cancel">Cancel</button>
+                    <button type="submit" id="submit-register-btn" class="action-button">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Centralized logging function to be used on this page
+        function logEvent(page, type, message) {
+            let logs = JSON.parse(localStorage.getItem('mockLogs')) || [];
+            const newLog = {
+                timestamp: new Date().toISOString(),
+                page: page,
+                type: type,
+                message: message
+            };
+            logs.push(newLog);
+            localStorage.setItem('mockLogs', JSON.stringify(logs));
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const unitIdValue = document.getElementById('unit-id').value.trim();
+            const passwordValue = document.getElementById('password').value; // Passwords should not be trimmed
+
+            try {
+                const response = await fetch('/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ unitId: unitIdValue, password: passwordValue })
+                });
+
+                if (response.ok) {
+                    // Success: The server set an HttpOnly cookie with the refresh token.
+                    logEvent('index.html', 'LOGIN_SUCCESS', `Unit ${unitIdValue} logged in successfully.`);
+                    window.location.href = 'homepage.html';
+                } else {
+                    // Failure
+                    throw new Error('Unauthorized');
+                }
+            } catch (error) {
+                console.error(error);
+                logEvent('index.html', 'LOGIN_FAIL', `Failed login attempt for Unit ID: ${unitIdValue}.`);
+                alert('Invalid credentials. If you feel this is a mistake, please contact Community Management.');
+            }
+        });
+
+        // --- Registration Modal Logic ---
+        const registerModal = document.getElementById('register-modal');
+        const openModalBtn = document.getElementById('open-register-modal');
+        const closeModalBtn = document.getElementById('close-register-modal');
+        const cancelBtn = document.getElementById('cancel-register-btn');
+        const registerForm = document.getElementById('register-form');
+
+        openModalBtn.addEventListener('click', () => {
+            registerModal.style.display = 'flex';
+        });
+
+        const closeModal = () => {
+            registerModal.style.display = 'none';
+            registerForm.reset();
+        };
+
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        registerForm.addEventListener('submit', async () => {
+            const firstName = document.getElementById('reg-first-name').value.trim();
+            const lastName = document.getElementById('reg-last-name').value.trim();
+            const uid = document.getElementById('reg-uid').value.trim();
+
+            if (!firstName || !lastName || !uid) {
+                alert('First Name, Last Name, and Discord UID are required.');
+                return;
+            }
+
+            const requestData = {
+                firstName: firstName,
+                lastName: lastName,
+                email: document.getElementById('reg-email').value.trim(),
+                uid: uid,
+            };
+
+            try {
+                await fetch('/register-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                alert('Your registration request has been submitted for approval.');
+                closeModal();
+            } catch (err) {
+                alert('Failed to submit registration request.');
+            }
+        });
+    </script>
+
+</body>
+</html>

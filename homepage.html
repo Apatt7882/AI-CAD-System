@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDT Homepage</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.6),
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            width: 450px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        p {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        #user-details {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1em;
+            text-align: left;
+            margin: 0 auto 25px auto;
+            padding: 15px;
+            border: 1px solid #999;
+            border-radius: 4px;
+            background-color: #d8dde4;
+            max-width: 350px;
+        }
+        #user-details p {
+            margin: 8px 0;
+            font-size: 1em;
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        #logout-button {
+            grid-column: 1 / -1; /* Make logout span both columns */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <h1>Welcome</h1>
+            <div id="user-details" style="display: none;"></div>
+            <div id="button-container">
+                <a href="cad.html"><button class="action-button" style="width: 100%;">CAD</button></a>
+                <button class="action-button">Supervisor</button>
+                <a href="admin.html"><button class="action-button" style="width: 100%;">Admin</button></a>
+                <a href="dispatchhome.html"><button class="action-button" style="width: 100%;">Dispatch</button></a>
+                <a href="index.html" style="grid-column: 1 / -1;"><button class="action-button" id="logout-button" style="width: 100%;">Logout</button></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async (event) => {
+            try {
+                // Check Session
+                const response = await fetch('/refresh');
+                if (!response.ok) throw new Error('Not Authenticated');
+                
+                const data = await response.json();
+                const user = data.user; // { unitId, firstName, lastName, rank, department }
+
+                const welcomeTitle = document.querySelector('h1');
+                const userDetailsDiv = document.getElementById('user-details');
+
+                if (user.firstName && user.lastName) {
+                    welcomeTitle.textContent = `Welcome, ${user.firstName}`;
+                    userDetailsDiv.innerHTML = `
+                        <p><strong>First Name:</strong> ${user.firstName}</p>
+                        <p><strong>Last Name:</strong> ${user.lastName}</p>
+                        <p><strong>Unit ID:</strong> ${user.unitId}</p>
+                        <p><strong>Rank:</strong> ${user.rank}</p>
+                        <p><strong>Department:</strong> ${user.department}</p>
+                    `;
+                    userDetailsDiv.style.display = 'block';
+                } else {
+                    welcomeTitle.textContent = `Welcome, Unit ${user.unitId}`;
+                }
+
+                // Handle Logout
+                document.getElementById('logout-button').parentElement.removeAttribute('href');
+                document.getElementById('logout-button').addEventListener('click', async () => {
+                    await fetch('/logout');
+                    window.location.href = 'index.html';
+                });
+
+            } catch (err) {
+                console.error(err);
+                // Not logged in, redirect to login
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

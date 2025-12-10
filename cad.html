@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD - MDT</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --toughbook-bg: #2d3033;
+            --screen-bg: #c0c5ce;
+            --screen-border: #1a1a1a;
+            --text-color: #000;
+            --accent-color: #ff8c00;
+            --button-bg: #4a4a4a;
+            --button-text: #ffffff;
+            --button-shadow: #2a2a2a;
+        }
+
+        body {
+            background-color: var(--toughbook-bg);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #toughbook-frame {
+            background: linear-gradient(145deg, #6e6e6e, #868686);
+            box-shadow: 
+                inset 0 2px 1px #9e9e9e,
+                inset 0 -2px 1px #5a5a5a,
+                inset 0 0 15px rgba(0,0,0,0.5);
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #screen {
+            background-color: var(--screen-bg);
+            border: 3px solid var(--screen-border);
+            border-radius: 5px;
+            padding: 40px;
+            padding-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(0,0,0,0.5);
+            width: 90vw; /* Changed from 450px to 90% of the viewport width */
+            max-width: 1400px; /* Added a max-width for very large screens */
+            text-align: center;
+            position: relative; /* Needed for absolute positioning of child elements */
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 0;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        h2 {
+            font-size: 1.2em;
+            border-bottom: 1px solid var(--text-color);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+
+        .call-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .call-details-table th,
+        .call-details-table td {
+            border: 1px solid var(--button-bg);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .call-details-table th {
+            background-color: #d8dde4;
+            font-weight: 700;
+            width: 150px; /* Fixed width for labels */
+        }
+
+        .homepage-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 25px;
+            height: 100%;
+        }
+
+        .grid-item {
+            background-color: #d0d5de;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #aeb3bb;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.15);
+            overflow-y: auto;
+        }
+
+        .content-area {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .action-button {
+            padding: 12px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: 2px solid #6a6a6a;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px var(--button-shadow);
+            transition: all 0.1s ease-in-out;
+            width: 100%;
+        }
+
+        .action-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .action-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 var(--button-shadow);
+        }
+
+        #button-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        #top-button-bar {
+            display: flex;
+            /* The negative margin pulls the container to fill the parent's padding */
+            margin: -40px -40px 25px -40px; 
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .top-button {
+            flex: 1; /* Distribute space equally */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: var(--button-text);
+            background-color: var(--button-bg);
+            border: none;
+            border-left: 1px solid #3a3a3a; /* Separator line */
+            border-right: 1px solid #6a6a6a; /* Separator line */
+            padding: 15px 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.1s ease-in-out;
+        }
+
+        .top-button:first-child {
+            border-left: none;
+        }
+
+        .top-button:last-child {
+            border-right: none;
+        }
+
+        .top-button:hover {
+            background-color: #5a5a5a;
+        }
+
+        .top-button:active {
+            background-color: var(--accent-color);
+        }
+
+        /* Style for the active/current page button in the top bar */
+        .top-button.active, .top-button.active:hover {
+            background-color: #ffffff; /* White background */
+            color: var(--text-color);  /* Dark text */
+            cursor: default;
+        }
+
+        /* Styles for the new CAD dropdown row */
+        #cad-dropdown-row {
+            display: none; /* Hidden by default */
+            flex-direction: row;
+            justify-content: flex-start;
+            background-color: var(--button-bg);
+            margin: -25px -40px 25px -40px; /* Position it right under the top bar */
+            padding: 5px 40px;
+            border-bottom: 3px solid var(--screen-border);
+        }
+
+        .dropdown-link {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--button-text);
+            text-decoration: none;
+            padding: 8px 15px;
+            font-size: 0.9em;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-link:hover {
+            background-color: #5a5a5a;
+        }
+
+        #unit-display {
+            position: absolute;
+            bottom: 25px; /* Aligns with bottom padding */
+            left: 40px; /* Aligns with left padding */
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="toughbook-frame">
+        <div id="screen">
+            <div id="top-button-bar">
+                <button class="top-button" id="enroute-btn">Enroute</button>
+                <button class="top-button" id="arrive-btn">Arrive</button>
+                <button class="top-button" id="clear-btn">Clear</button>
+                <button class="top-button" id="dispatch-btn">Dispatch</button>
+                <button class="top-button">NCIC</button>
+                <button class="top-button">Self Init</button>
+                <button class="top-button active" id="cad-btn">CAD</button>
+                <button class="top-button">Menu</button>
+            </div>
+            <div id="cad-dropdown-row">
+                <a href="cad.html" class="dropdown-link" id="cad-home-link">CAD Home</a>
+                <a href="#" class="dropdown-link" id="active-calls-link">Active Calls</a>
+                <a href="#" class="dropdown-link" id="unit-status-link">Unit Status</a>
+            </div>
+            <h1>Unit Homepage</h1>
+            <div class="content-area">
+                <!-- Content will be dynamically inserted here -->
+            </div>
+            <div id="button-container">
+                <a href="homepage.html"><button class="action-button" style="width: auto; padding: 10px 20px; font-size: 0.9em;">Go Back</button></a>
+            </div>
+            <div id="unit-display"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // --- Session Check ---
+            let currentUser = null;
+            try {
+                const response = await fetch('/refresh');
+                if (!response.ok) throw new Error('Unauthorized');
+                const data = await response.json();
+                currentUser = data.user;
+            } catch (e) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const topButtons = document.querySelectorAll('.top-button');
+
+            const cadBtn = document.getElementById('cad-btn');
+            const enrouteBtn = document.getElementById('enroute-btn');
+            const arriveBtn = document.getElementById('arrive-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const dispatchBtn = document.getElementById('dispatch-btn');
+            const cadDropdown = document.getElementById('cad-dropdown-row');
+            const activeCallsLink = document.getElementById('active-calls-link');
+            const unitStatusLink = document.getElementById('unit-status-link');
+            const contentArea = document.querySelector('.content-area');
+            const mainTitle = document.querySelector('h1');
+
+            // Function to manage which button is illuminated
+            function setActiveButton(activeBtn) {
+                // First, remove 'active' class from all buttons
+                topButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                // Then, add 'active' class to the specified button
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+            }
+
+            // --- Mock Data ---
+            let mockUnits = JSON.parse(localStorage.getItem('mockUnits'));
+            if (!mockUnits) {
+                mockUnits = [
+                    { id: '2A55', status: '10-8, In Service', assignedCallId: null },
+                    { id: '3B12', status: '10-17, Enroute', assignedCallId: 'CALL001' },
+                    { id: '1C09', status: '10-23, Arrived', assignedCallId: 'CALL001' },
+                    { id: '4D88', status: '10-8, In Service', assignedCallId: null },
+                    { id: '2A56', status: '10-97, On Scene', assignedCallId: 'CALL002' }
+                ];
+                localStorage.setItem('mockUnits', JSON.stringify(mockUnits));
+            }
+
+            let mockActiveCalls = JSON.parse(localStorage.getItem('mockActiveCalls'));
+            if (!mockActiveCalls) {
+                mockActiveCalls = [];
+                localStorage.setItem('mockActiveCalls', JSON.stringify(mockActiveCalls));
+            }
+
+            // --- View Rendering Functions ---
+
+            function displayActiveCalls() {
+                mainTitle.textContent = 'Active Calls';
+                let html = '<h2>Active Calls</h2>';
+                // We need to re-read from localStorage in case it was updated on another page
+                mockActiveCalls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+
+                if (mockActiveCalls.length === 0) {
+                    html += '<p>No active calls.</p>';
+                } else {
+                    mockActiveCalls.forEach(call => {
+                        html += `
+                            <div class="call-summary" data-call-id="${call.id}" style="border: 1px solid #aaa; padding: 10px; margin-bottom: 10px; border-radius: 4px; cursor: pointer; font-size: 0.9em;">
+                                <p style="margin: 0 0 5px 0;"><strong>Run Number:</strong> ${call.id} | <strong>Call Type:</strong> ${call.callType || 'N/A'}</p>
+                                <p style="margin: 0 0 5px 0;"><strong>Address:</strong> ${call.location || 'N/A'}</p>
+                                <p style="margin: 0 0 5px 0;"><strong>Location:</strong> ${call.businessName || 'N/A'}</p>
+                                <p style="margin: 0;"><strong>Assigned Units:</strong> ${Array.isArray(call.units) ? call.units.join(', ') : call.units}</p>
+                            </div>
+                        `;
+                    });
+                }
+                contentArea.innerHTML = html;
+
+                // Add event listeners to the new call summary divs
+                document.querySelectorAll('.call-summary').forEach(div => {
+                    div.addEventListener('click', (e) => {
+                        // Since this is the CAD page, we'll just show details.
+                        // For full functionality, we'd copy the displayCallDetails function here too.
+                        const call = mockActiveCalls.find(c => c.id === e.currentTarget.dataset.callId);
+                        if (call) { // Simplified view for CAD units
+                            alert(`Viewing Call: ${call.id}\nLocation: ${call.location}\nAssigned: ${call.units}`);
+                        }
+                    });
+                });
+            }
+
+            function displayUnitStatus() {
+                mainTitle.textContent = 'Unit Status';
+                mockUnits = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                let html = '<h2>Unit Status</h2>';
+                if (mockUnits.length === 0) {
+                    html += '<p>No units are logged in.</p>';
+                } else {
+                     html += `
+                        <table class="call-details-table">
+                            <thead><tr><th>Unit</th><th>Status</th><th>Assigned Call</th></tr></thead>
+                            <tbody>`;
+                    mockUnits.forEach(unit => {
+                        html += `
+                            <tr>
+                                <td>${unit.id}</td>
+                                <td>${unit.status}</td>
+                                <td>${unit.assignedCallId || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                    html += '</tbody></table>';
+                }
+                contentArea.innerHTML = html;
+            }
+
+            function displayUnitHomepage() {
+                mainTitle.textContent = 'Unit Homepage';
+                const radioId = new URLSearchParams(window.location.search).get('radioId');
+                const units = JSON.parse(localStorage.getItem('mockUnits')) || [];
+                const calls = JSON.parse(localStorage.getItem('mockActiveCalls')) || [];
+                const currentUnit = units.find(u => u.id === radioId);
+                const assignedCall = currentUnit ? calls.find(c => c.id === currentUnit.assignedCallId) : null;
+
+                // 1. Officer Status
+                let statusHtml = `
+                    <div class="grid-item" style="grid-column: 1; grid-row: 1;">
+                        <h2>My Status</h2>
+                        <p id="status-text" style="font-size: 1.2em; font-weight: bold;">${currentUnit ? currentUnit.status : 'Unknown'}</p>
+                    </div>
+                `;
+
+                // 2. Assigned Call
+                let assignedCallHtml = '<div class="grid-item" style="grid-column: 1; grid-row: 2;"><h2>My Active Call</h2>';
+                if (assignedCall) {
+                    const notesHtml = assignedCall.notes.map(note => `<p style="margin: 0 0 5px 0;">${note}</p>`).join('') || 'No notes.';
+                    assignedCallHtml += `
+                        <table class="call-details-table" style="font-size: 0.9em;">
+                            <tbody>
+                                <tr><th>Run Number:</th><td>${assignedCall.id}</td></tr>
+                                <tr><th>Location:</th><td>${assignedCall.location}</td></tr>
+                                <tr><th>Notes:</th><td><div style="max-height: 100px; overflow-y: auto;">${notesHtml}</div></td></tr>
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    assignedCallHtml += '<p>No active call assigned.</p>';
+                }
+                assignedCallHtml += '</div>';
+
+                // 3. All Active Calls
+                let activeCallsHtml = '<div class="grid-item" style="grid-column: 2; grid-row: 1 / span 2;"><h2 style="margin-top:0;">All Active Calls</h2>';
+                if (calls.length > 0) {
+                    calls.forEach(call => {
+                        activeCallsHtml += `
+                            <div class="call-summary" data-call-id="${call.id}" style="border: 1px solid #aaa; padding: 10px; margin-bottom: 10px; border-radius: 4px; font-size: 0.9em;">
+                                <p style="margin: 0 0 5px 0;"><strong>Run:</strong> ${call.id} | <strong>Type:</strong> ${call.callType || 'N/A'}</p>
+                                <p style="margin: 0;"><strong>Loc:</strong> ${call.location || 'N/A'}</p>
+                            </div>`;
+                    });
+                } else {
+                    activeCallsHtml += '<p>No active calls.</p>';
+                }
+                activeCallsHtml += '</div>';
+
+                contentArea.innerHTML = `<div class="homepage-grid">${statusHtml}${assignedCallHtml}${activeCallsHtml}</div>`;
+            }
+
+            // --- Event Listeners ---
+
+            cadBtn.addEventListener('click', () => {
+                // Toggle the dropdown's visibility
+                if (cadDropdown.style.display === 'flex') {
+                    cadDropdown.style.display = 'none';
+                } else {
+                    cadDropdown.style.display = 'flex';
+                }
+            });
+
+            // Event listener for Active Calls link
+            activeCallsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                displayActiveCalls();
+            });
+
+            // Event listener for Unit Status link
+            unitStatusLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                displayUnitStatus();
+            });
+
+            // Event listener for the Dispatch button
+            dispatchBtn.addEventListener('click', () => {
+                window.location.href = 'dispatch.html';
+            });
+
+            // Event listener for the Enroute button
+            enrouteBtn.addEventListener('click', () => {
+                document.getElementById('status-text').textContent = '10-17, Enroute';
+                setActiveButton(enrouteBtn);
+            });
+
+            // Event listener for the Arrive button
+            arriveBtn.addEventListener('click', () => {
+                document.getElementById('status-text').textContent = '10-23, Arrived';
+                setActiveButton(arriveBtn);
+            });
+
+            // Event listener for the Clear button
+            clearBtn.addEventListener('click', () => {
+                // Set initial "Cleared" state
+                document.getElementById('status-text').textContent = '10-8, Cleared';
+                setActiveButton(clearBtn);
+
+                // After 5 seconds, revert to "In Service" and set CAD to active
+                setTimeout(() => {
+                    document.getElementById('status-text').textContent = '10-8, In Service';
+                    setActiveButton(cadBtn);
+                }, 5000);
+            });
+
+            // Display Unit ID from Session
+            const unitDisplay = document.getElementById('unit-display');
+            if (currentUser && unitDisplay) {
+                unitDisplay.textContent = `Unit: ${currentUser.unitId}`;
+            }
+
+            // Initial display of the homepage
+            displayUnitHomepage();
+
+            // Set an interval to refresh the homepage data every 5 seconds
+            setInterval(() => {
+                // Only refresh if the user is on the main homepage view
+                if (mainTitle.textContent === 'Unit Homepage') {
+                    displayUnitHomepage();
+                }
+            }, 5000);
+        });
+    </script>
+
+</body>
+</html>
